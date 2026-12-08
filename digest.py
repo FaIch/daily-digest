@@ -157,7 +157,12 @@ def on_topic(it, cfg, min_w=5):
     return any(w >= min_w and has(k, blob) for k, w in cfg["topics"].items())
 
 
+AI_TITLE_RE = re.compile(r"\b(ai|a\.i\.|llms?|ki|agents?|agentic|gpt|chatgpt|copilot|genai|inference|openai|anthropic|claude|gemini)\b", re.I)
+
+
 def category_of(it, cfg):
+    if AI_TITLE_RE.search(it["title"]):
+        return "AI & Claude"                                # AI-themed stories count toward the AI cap wherever they come from
     blob = (it["title"] + " " + it["text"]).lower()
     best, best_w = None, -1
     for key, w in cfg["topics"].items():
@@ -435,7 +440,15 @@ def prepare(items, cfg):
         if it["score"] >= cfg["min_score"]:
             out.append(it)
     out.sort(key=lambda i: i["score"], reverse=True)
-    return out[:cfg["daily_max"]]
+    picked, per_cat = [], {}
+    caps = cfg.get("category_max", {})
+    for it in out:                                          # keep the mix balanced: cap categories like AI
+        n = per_cat.get(it["category"], 0)
+        if n >= caps.get(it["category"], cfg["daily_max"]):
+            continue
+        per_cat[it["category"]] = n + 1
+        picked.append(it)
+    return picked[:cfg["daily_max"]]
 
 
 def render_site(cfg):

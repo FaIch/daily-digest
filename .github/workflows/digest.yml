@@ -1,7 +1,10 @@
 name: Daily tech digest
 on:
+  # GitHub cron runs in UTC. 06:30 in Norway is 05:30 UTC in winter (CET) and 04:30 UTC in summer (CEST).
+  # Both are scheduled; the gate job lets through only the one that is 06:30 in Oslo today.
   schedule:
-    - cron: "30 5 * * *"   # 05:30 UTC daily (06:30/07:30 in Norway)
+    - cron: "30 5 * * *"
+    - cron: "30 4 * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,7 +15,25 @@ concurrency:
   group: digest
   cancel-in-progress: false
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          offset=$(TZ=Europe/Oslo date +%z)   # +0100 in winter, +0200 in summer
+          if [ -z "$SCHEDULE" ]; then run=true                                   # manual run
+          elif [ "$offset" = "+0100" ] && [ "$SCHEDULE" = "30 5 * * *" ]; then run=true
+          elif [ "$offset" = "+0200" ] && [ "$SCHEDULE" = "30 4 * * *" ]; then run=true
+          else run=false; fi
+          echo "Oslo offset $offset, schedule '$SCHEDULE' -> run=$run"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
   build:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

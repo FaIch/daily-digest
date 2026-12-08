@@ -24,8 +24,15 @@ This file tells the AI scorer what I care about. Edit it freely, in plain langua
 - Norwegian tech industry news (kode24, Digi) about developers, AI and the job market.
 - Software architecture and engineering practice from well-known authors.
 
+## Balance
+- I want a mix, not an AI feed. Most tech news today is about AI, so be strict with it:
+  only AI news that is directly useful to me (Claude, Anthropic, OpenCode, coding agents, MCP) should score high.
+- General AI industry news (funding, startups, ads, chatbots, other labs' business) is at most "somewhat relevant".
+- An article from a Kotlin, Java, Kafka or infrastructure source should score on its own topic, not on whether it mentions AI.
+
 ## Not interested (skip or score very low)
 - Security advisories, CVEs, vulnerability notices.
 - Bug-fix-only releases and patch notes.
 - Marketing posts, webinars, event promotions, customer case studies.
 - Frontend, mobile, game development, crypto.
+- AI hype, opinion pieces and "AI will change everything" articles without concrete news.
