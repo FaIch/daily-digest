@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Daily tech digest: fetch feeds, score relevance + magnitude, write a ranked list and a digest.
+"""Daily tech digest: fetch feeds, drop security/bug-fix noise, score relevance + magnitude, render a static site.
 
-Usage:  python3 digest.py [--days N] [--no-llm] [--all]
-Scoring uses Claude when ANTHROPIC_API_KEY is set (and --no-llm is not given), else keyword heuristics.
-Stdlib only.
+Usage:  python3 digest.py [--days N] [--no-llm] [--all] [--render-only]
+AI scoring against interests.md: Claude if ANTHROPIC_API_KEY is set, else GitHub Models (free) if GITHUB_TOKEN
+is set, else keyword heuristics. "scoring" in config.json picks: auto | anthropic | github.
+Stdlib only. Output: digests/<day>.json (data), digests/<day>.html, digests/index.html (latest), digests/archive.html.
 """
 import argparse, concurrent.futures as cf, datetime as dt, html, json, os, re, sys
 import urllib.parse, urllib.request, xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(ROOT, "digests")
 UA = "tech-digest/1.0 (personal feed reader)"
 NS_ATOM = "{http://www.w3.org/2005/Atom}"
 
@@ -41,7 +43,9 @@ def parse_date(s):
     return d
 
 
-def parse_feed(raw, feed):
+# ---------- fetching ----------
+
+def parse_feed(raw):
     try:
         root = ET.fromstring(raw)
     except ET.ParseError:  # tolerate sloppy feeds: escape bare ampersands, drop control chars
@@ -49,7 +53,7 @@ def parse_feed(raw, feed):
         txt = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", txt)
         txt = re.sub(r"&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)", "&amp;", txt)
         root = ET.fromstring(txt.encode("utf-8"))
-    items = []
+    out = []
     if root.tag.endswith("feed"):  # Atom
         for e in root.findall(f"{NS_ATOM}entry"):
             link = ""
@@ -57,14 +61,15 @@ def parse_feed(raw, feed):
                 if l.get("rel", "alternate") == "alternate":
                     link = l.get("href", "")
                     break
-            summ = (e.findtext(f"{NS_ATOM}summary") or e.findtext(f"{NS_ATOM}content") or "")
-            d = parse_date(e.findtext(f"{NS_ATOM}updated") or e.findtext(f"{NS_ATOM}published"))
-            items.append((e.findtext(f"{NS_ATOM}title") or "", link, summ, d))
+            out.append({"title": e.findtext(f"{NS_ATOM}title") or "", "url": link,
+                        "text": e.findtext(f"{NS_ATOM}summary") or e.findtext(f"{NS_ATOM}content") or "",
+                        "d": parse_date(e.findtext(f"{NS_ATOM}updated") or e.findtext(f"{NS_ATOM}published"))})
     else:  # RSS
         for e in root.iter("item"):
-            d = parse_date(e.findtext("pubDate") or e.findtext("{http://purl.org/dc/elements/1.1/}date"))
-            items.append((e.findtext("title") or "", e.findtext("link") or "", e.findtext("description") or "", d))
-    return items
+            out.append({"title": e.findtext("title") or "", "url": e.findtext("link") or "",
+                        "text": e.findtext("description") or "",
+                        "d": parse_date(e.findtext("pubDate") or e.findtext("{http://purl.org/dc/elements/1.1/}date"))})
+    return out
 
 
 def fetch_hn(query, days):
@@ -72,201 +77,442 @@ def fetch_hn(query, days):
     q = urllib.parse.urlencode({"query": query, "tags": "story", "numericFilters": f"created_at_i>{since},points>10", "hitsPerPage": 15})
     data = json.loads(http_get("https://hn.algolia.com/api/v1/search_by_date?" + q))
     out = []
+    words = [w for w in query.lower().split() if len(w) > 2]
     for h in data.get("hits", []):
-        url = h.get("url") or f"https://news.ycombinator.com/item?id={h['objectID']}"
-        d = parse_date(h.get("created_at"))
-        extra = f"HN discussion: https://news.ycombinator.com/item?id={h['objectID']} ({h.get('points')} points, {h.get('num_comments')} comments)"
-        out.append((h.get("title") or "", url, extra, d))
+        if not any(w in (h.get("title") or "").lower() for w in words):
+            continue                                        # skip hits where the topic is only incidental
+        hn = f"https://news.ycombinator.com/item?id={h['objectID']}"
+        out.append({"title": h.get("title") or "", "url": h.get("url") or hn, "text": "",
+                    "d": parse_date(h.get("created_at")), "discussion": hn,
+                    "meta": f"{h.get('points')} points · {h.get('num_comments')} comments"})
     return out
 
 
-def fetch_one(feed, days):
+def fetch_one(feed, days, cfg):
     try:
-        raw_items = fetch_hn(feed["hn"], days) if "hn" in feed else parse_feed(http_get(feed["url"]), feed)
+        raw = fetch_hn(feed["hn"], days) if "hn" in feed else parse_feed(http_get(feed["url"]))
     except Exception as ex:
         return feed["name"], [], f"{type(ex).__name__}: {ex}"
     cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)
     items = []
-    for title, link, summ, d in raw_items:
+    for r in raw:
+        d = r["d"]
         if d is not None and d < cutoff:
             continue
-        title, link = title.strip(), link.strip()
-        if not title or not link:
+        title, url = html.unescape(r["title"].strip()), r["url"].strip()
+        if not title or not url:
             continue
-        items.append({"source": feed["name"], "base": feed.get("base", ""), "release": feed.get("release", False),
-                      "title": html.unescape(title), "url": link, "text": strip_html(summ)[:1200],
-                      "date": d.isoformat() if d else ""})
-    return feed["name"], items, None
+        it = {"source": feed["name"], "base": feed.get("base", ""), "release": feed.get("release", False),
+              "keep_patches": feed.get("keep_patches", False),
+              "title": title, "url": url, "text": strip_html(r["text"])[:1500], "date": d.isoformat() if d else ""}
+        for k in ("discussion", "meta"):
+            if r.get(k):
+                it[k] = r[k]
+        if feed.get("filter") and not on_topic(it, cfg):
+            continue                                        # general publisher: keep only items on your topics
+        items.append(it)
+    items.sort(key=lambda i: i["date"], reverse=True)
+    return feed["name"], items[:feed.get("max_items", 50)], None
+
+
+# ---------- noise filter: no security advisories, no bug-fix-only releases ----------
+
+SECURITY_RE = re.compile(r"\b(security|vulnerab\w*|cve-\d|exploit|advisory|patch tuesday|zero[- ]day|malware|breach)", re.I)
+PRERELEASE_RE = re.compile(r"(\brc\d*\b|-rc|alpha|beta|nightly|snapshot|-dev\b|\bm\d\b)", re.I)
+FEATURE_RE = re.compile(r"\b(feat\w*|new|adds?|added|introduc\w*|support\w*|enhanc\w*|improv\w*|now)\b", re.I)
+
+
+def clean_text(s):
+    s = re.sub(r"Download page|What's new highlights|Full Changelog:?\s*\S*", " ", s)
+    s = re.sub(r"Security:?\s*Fix(?:es|ed)?\s*CVE-[\d-]+", " ", s, flags=re.I)
+    s = re.sub(r"CVE-\d{4}-\d+", " ", s)
+    s = re.sub(r"#\d+\s*,?\s*(@[\w\-\[\]]+)?", " ", s)      # PR refs and authors from release notes
+    s = re.sub(r"@[\w\-]+\[bot\]", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def is_noise(it):
+    if SECURITY_RE.search(it["title"]):
+        return True
+    if not it.get("release"):
+        return False
+    t = it["title"]
+    if PRERELEASE_RE.search(t):
+        return True
+    m = re.search(r"(\d+)\.(\d+)\.(\d+)", t)
+    if m and int(m.group(3)) > 0 and int(m.group(3)) % 10 != 0 and not it.get("keep_patches"):
+        return True                                       # patch release (Kotlin x.y.20-style tooling releases are kept)
+    body = clean_text(it["text"])
+    return not FEATURE_RE.search(body)                     # release notes with only fixes
 
 
 # ---------- scoring ----------
 
+def has(key, text):
+    return re.search(r"(?<![a-z0-9])" + re.escape(key), text) is not None
+
+
+def on_topic(it, cfg, min_w=5):
+    blob = (it["title"] + " " + it["text"]).lower()
+    return any(w >= min_w and has(k, blob) for k, w in cfg["topics"].items())
+
+
+def category_of(it, cfg):
+    blob = (it["title"] + " " + it["text"]).lower()
+    best, best_w = None, -1
+    for key, w in cfg["topics"].items():
+        if has(key, it["title"].lower()):
+            w += 20                                         # title matches win
+        elif not has(key, blob):
+            continue
+        if w > best_w and key in cfg["topic_category"]:
+            best, best_w = key, w
+    return cfg["topic_category"].get(best or it["base"], "Other")
+
+
 def heuristic_score(it, cfg):
     blob = (it["title"] + " " + it["text"]).lower()
     topics = cfg["topics"]
-    hits = sorted((w for k, w in topics.items() if k in blob), reverse=True)
+    hits = sorted((w for k, w in topics.items() if has(k, blob)), reverse=True)
     rel = (hits[0] if hits else 0) + 0.3 * sum(hits[1:3])
     rel = max(rel, topics.get(it["base"], 3) * 0.6)
     mag = 3.0
-    tl = it["title"].lower()
     for k, w in cfg["magnitude_keywords"].items():
-        if k in blob:
+        if has(k, blob):
             mag += w
     if it["release"]:
         m = re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", it["title"])
         if m:
             minor, patch = int(m.group(2)), int(m.group(3) or 0)
-            if minor == 0 and patch == 0:
-                mag += 4
-            elif patch == 0:
-                mag += 2
-            else:
-                mag -= 1
-        if re.search(r"rc|beta|alpha|nightly|snapshot|-dev", tl):
-            mag -= 3
+            mag += 4 if (minor == 0 and patch == 0) else 2 if patch == 0 else 0
+    text = clean_text(it["text"])
     it["relevance"] = round(min(10, rel), 1)
     it["magnitude"] = round(max(0, min(10, mag)), 1)
-    it["summary"] = (it["text"][:220] + "…") if len(it["text"]) > 220 else it["text"]
+    it["summary"] = (text[:260].rsplit(" ", 1)[0] + "…") if len(text) > 260 else text
     it["why"] = ""
     it["scored_by"] = "heuristic"
 
 
-def llm_score(items, cfg):
-    key = os.environ["ANTHROPIC_API_KEY"]
-    for start in range(0, len(items), 40):
-        batch = items[start:start + 40]
-        payload = [{"id": i, "source": b["source"], "title": b["title"], "text": b["text"][:500]} for i, b in enumerate(batch)]
+def load_interests(cfg):
+    path = os.path.join(ROOT, "interests.md")
+    return open(path).read().strip() if os.path.exists(path) else cfg.get("profile", "")
+
+
+def pick_provider(cfg):
+    """anthropic if ANTHROPIC_API_KEY is set, else GitHub Models if GITHUB_TOKEN is set (free in Actions), else None."""
+    want = cfg.get("scoring", "auto")
+    if want in ("auto", "anthropic") and os.environ.get("ANTHROPIC_API_KEY"):
+        return "anthropic"
+    if want in ("auto", "github") and os.environ.get("GITHUB_TOKEN"):
+        return "github"
+    return None
+
+
+def ask_model(provider, prompt, cfg):
+    if provider == "anthropic":
+        body = {"model": cfg["model"], "max_tokens": 4000, "messages": [{"role": "user", "content": prompt}]}
+        req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(), method="POST", headers={
+            "x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01", "content-type": "application/json"})
+        with urllib.request.urlopen(req, timeout=180) as r:
+            return "".join(c.get("text", "") for c in json.loads(r.read())["content"])
+    body = {"model": cfg["github_model"], "max_tokens": 3000, "temperature": 0.2, "messages": [{"role": "user", "content": prompt}]}
+    req = urllib.request.Request("https://models.github.ai/inference/chat/completions", data=json.dumps(body).encode(), method="POST", headers={
+        "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        return json.loads(r.read())["choices"][0]["message"]["content"]
+
+
+def llm_score(items, cfg, provider):
+    interests = load_interests(cfg)
+    label = "claude" if provider == "anthropic" else "github-models"
+    size = cfg.get("batch_size", 15)                       # small batches stay under GitHub Models' per-request token limit
+    for start in range(0, len(items), size):
+        batch = items[start:start + size]
+        payload = [{"id": i, "source": b["source"], "title": b["title"], "text": clean_text(b["text"])[:400]} for i, b in enumerate(batch)]
         prompt = (
-            f"Reader profile: {cfg['profile']}\n\n"
-            "Score each item for this reader. relevance (0-10): how much it matters to their stack and interests. "
-            "magnitude (0-10): how big the change is (patch release=1-2, minor feature=3-5, major release/GA/deprecation/security issue=6-8, "
-            "industry-shifting=9-10). Also give summary (1-2 plain sentences, what changed) and why (<=12 words, why it matters to them, or empty).\n"
-            "Reply with ONLY a JSON array: [{\"id\":0,\"relevance\":0,\"magnitude\":0,\"summary\":\"\",\"why\":\"\"}, ...]\n\n"
-            + json.dumps(payload))
-        body = json.dumps({"model": cfg["model"], "max_tokens": 8000, "messages": [{"role": "user", "content": prompt}]}).encode()
-        req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, method="POST", headers={
-            "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
-        with urllib.request.urlopen(req, timeout=120) as r:
-            resp = json.loads(r.read())
-        txt = "".join(c.get("text", "") for c in resp["content"])
-        arr = json.loads(txt[txt.index("["): txt.rindex("]") + 1])
-        for a in arr:
+            "You score articles for a personal tech news digest. The reader describes their interests here:\n"
+            f"<interests>\n{interests}\n</interests>\n\n"
+            "The digest is about NEW things and CHANGES: launches, new features, releases with new capabilities, deprecations, "
+            "ecosystem news and notable articles. Mark skip=true for anything the reader says they do not want, and always for "
+            "security advisories, CVE/vulnerability notices, bug-fix-only releases and marketing/event posts.\n"
+            "For every item give: relevance (0-10, how much it matters to this reader); "
+            "magnitude (0-10, how big the change is: small feature=2-4, notable feature/minor release=4-6, "
+            "major release/GA/deprecation/new model=7-8, industry-shifting=9-10); "
+            "summary (1-2 plain English sentences on what is new, even if the article is Norwegian; never mention bug fixes or CVEs); "
+            "why (<=12 words on why it matters to this reader, or empty).\n"
+            "Reply with ONLY a JSON array, no prose: "
+            '[{"id":0,"skip":false,"relevance":0,"magnitude":0,"summary":"","why":""}]\n\n'
+            + json.dumps(payload, ensure_ascii=False))
+        txt = ask_model(provider, prompt, cfg)
+        for a in json.loads(txt[txt.index("["): txt.rindex("]") + 1]):
+            if not isinstance(a.get("id"), int) or not 0 <= a["id"] < len(batch):
+                continue
             b = batch[a["id"]]
-            b.update(relevance=float(a["relevance"]), magnitude=float(a["magnitude"]), summary=a.get("summary", ""),
-                     why=a.get("why", ""), scored_by="claude")
+            b.update(skip=bool(a.get("skip")), relevance=float(a.get("relevance", 0)), magnitude=float(a.get("magnitude", 0)),
+                     summary=a.get("summary", ""), why=a.get("why", ""), scored_by=label)
 
-
-# ---------- output ----------
 
 def total(it):
     return round(0.6 * it["relevance"] + 0.4 * it["magnitude"], 1)
 
 
-def write_outputs(items, day, errors, cfg):
-    os.makedirs(os.path.join(ROOT, "digests"), exist_ok=True)
-    base = os.path.join(ROOT, "digests", day)
-    json.dump(items, open(base + ".json", "w"), indent=2, ensure_ascii=False)
-    top = [i for i in items if i["score"] >= 7][:cfg["must_read_max"]]
-    mid = [i for i in items if i not in top and i["score"] >= 5][:cfg["worth_max"]]
-    low = [i for i in items if i not in top and i not in mid]
+# ---------- rendering ----------
 
-    def md_item(i, detail=True):
-        s = f"- **[{i['title']}]({i['url']})** — {i['source']} · score **{i['score']}** (rel {i['relevance']:g}, mag {i['magnitude']:g})"
-        if detail and i["summary"]:
-            s += f"\n  {i['summary']}"
-        if detail and i["why"]:
-            s += f" _Why: {i['why']}_"
-        return s
+CSS = """
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16181d;--mute:#667085;--line:#e6e8ec;--soft:#eef0f3;--accent:#4f46e5}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--ink:#e8eaee;--mute:#9098a8;--line:#262a33;--soft:#20242c;--accent:#8b85ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:880px;margin:0 auto;padding:28px 20px 64px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.brand{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:30px;line-height:1.15;margin:4px 0 6px;letter-spacing:-.02em}
+.sub{color:var(--mute);font-size:14px}
+nav.days{display:flex;gap:6px}
+nav.days a,nav.days span{font-size:13px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mute)}
+nav.days a:hover{color:var(--ink);border-color:var(--mute)}
+nav.days span{opacity:.4}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 26px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+.chip .n{color:var(--mute);font-size:12px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.on .n{color:inherit;opacity:.7}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:34px 0 12px;font-weight:600}
+.top{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--mute);transform:translateY(-1px)}
+.card.lead{grid-column:1/-1;padding:22px 24px}
+.card.lead .t{font-size:21px}
+.meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);flex-wrap:wrap}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;letter-spacing:.02em}
+.t{font-size:16.5px;font-weight:650;line-height:1.3;letter-spacing:-.01em}
+.t:hover{color:var(--accent)}
+.s{color:var(--mute);margin:0;font-size:14px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.row .s{-webkit-line-clamp:2}
+.why{font-size:13px;color:var(--ink);background:var(--soft);border-radius:8px;padding:6px 10px;margin:2px 0 0}
+.foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px;gap:10px}
+.score{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute)}
+.num{font-weight:700;font-size:13px;color:var(--ink);min-width:28px}
+.bar{display:flex;align-items:center;gap:5px}
+.bar i{display:block;width:44px;height:5px;border-radius:3px;background:var(--soft);overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--accent)}
+.links{font-size:12px;color:var(--mute)}
+.links a:hover{color:var(--ink)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:38px 1fr;gap:12px;padding:13px 16px;border-top:1px solid var(--line);align-items:start}
+.row:first-child{border-top:0}
+.row .num{padding-top:2px}
+.row .t{font-size:15px;font-weight:600}
+.row .s{font-size:13.5px;margin-top:3px}
+.row .meta{margin-top:5px}
+.hide{display:none!important}
+.empty{color:var(--mute);text-align:center;padding:40px 0}
+footer{margin-top:44px;color:var(--mute);font-size:12px;text-align:center}
+footer a{text-decoration:underline}
+.arch a.day{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+.arch a.day:hover{border-color:var(--mute)}
+.arch .d{font-weight:650}
+.arch ul{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:13.5px}
+"""
 
-    md = [f"# Tech digest {day}", "", f"{len(items)} new items · {len(top)} must-read · scored by {items[0]['scored_by'] if items else '-'}", ""]
-    for title, group, detail in (("Must read", top, True), ("Worth a look", mid, True), ("Everything else", low, False)):
-        if group:
-            md += [f"## {title}", ""] + [md_item(i, detail) for i in group] + [""]
-    if errors:
-        md += ["## Feed errors", ""] + [f"- {n}: {e}" for n, e in errors]
-    open(base + ".md", "w").write("\n".join(md) + "\n")
-
-    def card(i, detail=True):
-        col = "#c0392b" if i["score"] >= 7 else "#d68910" if i["score"] >= 5 else "#7f8c8d"
-        det = ""
-        if detail:
-            det = f"<p>{html.escape(i['summary'])}" + (f" <em>Why: {html.escape(i['why'])}</em>" if i["why"] else "") + "</p>"
-        return (f"<li><span class=s style='background:{col}'>{i['score']}</span> <a href='{html.escape(i['url'])}'>{html.escape(i['title'])}</a>"
-                f" <small>{html.escape(i['source'])} · rel {i['relevance']:g} · mag {i['magnitude']:g}</small>{det}</li>")
-
-    body = "".join(f"<h2>{t}</h2><ul>{''.join(card(i, d) for i in g)}</ul>" for t, g, d in
-                   (("Must read", top, True), ("Worth a look", mid, True), ("Everything else", low, False)) if g)
-    err = "".join(f"<li>{html.escape(n)}: {html.escape(e)}</li>" for n, e in errors)
-    page = (f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Tech digest {day}</title><style>body{{font:15px/1.5 system-ui;max-width:820px;margin:2rem auto;padding:0 1rem;color:#222}}"
-            "li{margin:.7rem 0;list-style:none}ul{padding:0}.s{color:#fff;border-radius:4px;padding:1px 7px;font-weight:600}small{color:#777}p{margin:.2rem 0 0 0;color:#444}</style>"
-            f"<h1>Tech digest {day}</h1><p>{len(items)} new items</p>{body}" + (f"<h2>Feed errors</h2><ul>{err}</ul>" if err else ""))
-    open(base + ".html", "w").write(page)
-    write_index()
-    return base
+JS = """
+const chips=[...document.querySelectorAll('.chip')];
+chips.forEach(c=>c.onclick=()=>{chips.forEach(x=>x.classList.toggle('on',x===c));const cat=c.dataset.cat;
+document.querySelectorAll('[data-cat]').forEach(el=>{if(!el.classList.contains('chip'))el.classList.toggle('hide',cat!=='all'&&el.dataset.cat!==cat)});
+document.querySelectorAll('section').forEach(s=>s.classList.toggle('hide',!s.querySelector('[data-cat]:not(.hide)')));});
+"""
 
 
-def write_index():
-    d = os.path.join(ROOT, "digests")
-    days = sorted((f[:-5] for f in os.listdir(d) if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.html", f)), reverse=True)
-    rows = "".join(f"<li><a href='{x}.html'>{x}</a></li>" for x in days)
-    latest = f"<meta http-equiv=refresh content='0; url={days[0]}.html'>" if days else ""
-    open(os.path.join(d, "index.html"), "w").write(
-        f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>{latest}"
-        f"<title>Tech digest</title><style>body{{font:16px system-ui;max-width:600px;margin:2rem auto;padding:0 1rem}}</style>"
-        f"<h1>Tech digest</h1><ul>{rows}</ul>")
+def esc(s):
+    return html.escape(str(s or ""), quote=True)
 
+
+def fmt_day(day, long=True):
+    d = dt.date.fromisoformat(day)
+    return d.strftime("%A %-d %B %Y") if long else d.strftime("%a %-d %b")
+
+
+def fmt_when(iso):
+    if not iso:
+        return ""
+    try:
+        return dt.datetime.fromisoformat(iso).strftime("%-d %b")
+    except ValueError:
+        return ""
+
+
+def page(title, body, script=""):
+    return (f"<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+            f"<meta name=color-scheme content='light dark'><title>{esc(title)}</title><style>{CSS}</style>"
+            f"<body><div class=wrap>{body}</div>" + (f"<script>{script}</script>" if script else "") + "</body></html>")
+
+
+def render_day(day, items, cfg, prev_day, next_day, is_index=False):
+    colors = cfg["category_colors"]
+
+    def tag(it):
+        c = colors.get(it["category"], "#64748b")
+        return f"<span class=tag style='color:{c};background:{c}1f'>{esc(it['category'])}</span>"
+
+    def bars(it):
+        return (f"<span class=num>{it['score']:.1f}</span>"
+                f"<span class=bar title='Relevance {it['relevance']:g}/10'>rel <i><b style='width:{it['relevance']*10:.0f}%'></b></i></span>"
+                f"<span class=bar title='Magnitude {it['magnitude']:g}/10'>mag <i><b style='width:{it['magnitude']*10:.0f}%'></b></i></span>")
+
+    def links(it):
+        return f"<a href='{esc(it['discussion'])}' target=_blank rel=noopener>discussion ↗</a>" if it.get("discussion") else ""
+
+    def card(it, lead=False):
+        why = f"<p class=why>{esc(it['why'])}</p>" if it.get("why") else ""
+        summ = f"<p class=s>{esc(it['summary'])}</p>" if it.get("summary") else ""
+        return (f"<article class='card{' lead' if lead else ''}' data-cat='{esc(it['category'])}'>"
+                f"<div class=meta>{tag(it)}<span>{esc(it['source'])}</span><span>{fmt_when(it['date'])}</span></div>"
+                f"<a class=t href='{esc(it['url'])}' target=_blank rel=noopener>{esc(it['title'])}</a>{summ}{why}"
+                f"<div class=foot><div class=score>{bars(it)}</div><div class=links>{links(it)}</div></div></article>")
+
+    def row(it, detail=True):
+        summ = f"<p class=s>{esc(it['summary'])}</p>" if detail and it.get("summary") else ""
+        extra = f"<span>{esc(it.get('meta', ''))}</span>" if it.get("meta") else ""
+        return (f"<div class=row data-cat='{esc(it['category'])}'><span class=num>{it['score']:.1f}</span><div>"
+                f"<a class=t href='{esc(it['url'])}' target=_blank rel=noopener>{esc(it['title'])}</a>{summ}"
+                f"<div class=meta>{tag(it)}<span>{esc(it['source'])}</span><span>{fmt_when(it['date'])}</span>{extra}"
+                f"{('<span>' + links(it) + '</span>') if links(it) else ''}</div></div></div>")
+
+    top = [i for i in items if i["score"] >= cfg["top_min_score"]][:cfg["top_max"]]
+    notable = [i for i in items if i not in top]
+
+    counts = {}
+    for i in items:
+        counts[i["category"]] = counts.get(i["category"], 0) + 1
+    chips = [f"<button class='chip on' data-cat=all>All <span class=n>{len(items)}</span></button>"]
+    for cat in cfg["category_order"] + sorted(c for c in counts if c not in cfg["category_order"]):
+        if counts.get(cat):
+            chips.append(f"<button class=chip data-cat='{esc(cat)}'><span class=dot style='background:{colors.get(cat, '#64748b')}'></span>"
+                         f"{esc(cat)} <span class=n>{counts[cat]}</span></button>")
+
+    nav = ((f"<a href='{prev_day}.html'>← {fmt_day(prev_day, False)}</a>" if prev_day else "<span>←</span>")
+           + (f"<a href='{next_day}.html'>{fmt_day(next_day, False)} →</a>" if next_day else "<span>→</span>")
+           + "<a href='archive.html'>Archive</a>")
+    body = (f"<header><div><div class=brand>Tech digest</div><h1>{fmt_day(day)}</h1>"
+            f"<div class=sub>{len(items)} picks · Kotlin, Kafka, AI and cloud</div></div><nav class=days>{nav}</nav></header>"
+            f"<div class=chips>{''.join(chips)}</div>")
+    if not items:
+        body += "<p class=empty>Nothing new today.</p>"
+    if top:
+        body += "<section><h2>Top stories</h2><div class=top>" + "".join(card(it, lead=(n == 0)) for n, it in enumerate(top)) + "</div></section>"
+    if notable:
+        body += "<section><h2>Also worth reading</h2><div class=list>" + "".join(row(it) for it in notable) + "</div></section>"
+    scored = items[0]["scored_by"] if items else "-"
+    body += f"<footer>Scored by {esc(scored)} · score = 0.6 × relevance + 0.4 × magnitude · <a href='archive.html'>All days</a></footer>"
+    return page(f"Tech digest · {fmt_day(day, False)}", body, JS)
+
+
+def render_archive(days_data, cfg):
+    rows = []
+    for day, items in days_data:
+        heads = "".join(f"<li>{esc(i['title'])}</li>" for i in items[:3])
+        rows.append(f"<a class=day href='{day}.html'><div class=d>{fmt_day(day)}</div>"
+                    f"<div class=sub>{len(items)} updates</div><ul>{heads}</ul></a>")
+    body = (f"<header><div><div class=brand>Tech digest</div><h1>Archive</h1></div>"
+            f"<nav class=days><a href='index.html'>Latest</a></nav></header><div class=arch>{''.join(rows)}</div>")
+    return page("Tech digest · Archive", body)
+
+
+def prepare(items, cfg):
+    """Apply filter + category + score to stored items (also used to re-render old days with current rules)."""
+    out = []
+    for it in items:
+        if it.get("skip") or is_noise(it):
+            continue
+        if it.get("scored_by", "heuristic") == "heuristic":
+            heuristic_score(it, cfg)
+        it["title"] = re.sub(r"^\[(Launched|In preview|In development|Retirement)\]\s*", "", it["title"])
+        it["category"] = category_of(it, cfg)
+        it["score"] = total(it)
+        if it["score"] >= cfg["min_score"]:
+            out.append(it)
+    out.sort(key=lambda i: i["score"], reverse=True)
+    return out[:cfg["daily_max"]]
+
+
+def render_site(cfg):
+    days = sorted((f[:-5] for f in os.listdir(OUT) if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", f)))
+    data = [(d, prepare(json.load(open(os.path.join(OUT, d + ".json"))), cfg)) for d in days]
+    for n, (day, items) in enumerate(data):
+        prev_day = days[n - 1] if n > 0 else None
+        next_day = days[n + 1] if n + 1 < len(days) else None
+        html_s = render_day(day, items, cfg, prev_day, next_day)
+        open(os.path.join(OUT, day + ".html"), "w").write(html_s)
+        if n == len(days) - 1:
+            open(os.path.join(OUT, "index.html"), "w").write(html_s)
+    open(os.path.join(OUT, "archive.html"), "w").write(render_archive(list(reversed(data)), cfg))
+    for f in os.listdir(OUT):                               # old markdown output is no longer produced
+        if f.endswith(".md"):
+            os.remove(os.path.join(OUT, f))
+
+
+# ---------- main ----------
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int)
     ap.add_argument("--no-llm", action="store_true")
     ap.add_argument("--all", action="store_true", help="ignore seen-state (re-include previously shown items)")
+    ap.add_argument("--render-only", action="store_true", help="re-render pages from stored JSON, no fetching")
     a = ap.parse_args()
     cfg = json.load(open(os.path.join(ROOT, "config.json")))
+    os.makedirs(OUT, exist_ok=True)
+    if a.render_only:
+        render_site(cfg)
+        print("Re-rendered site.")
+        return
     days = a.days or cfg["lookback_days"]
 
     state_path = os.path.join(ROOT, "seen.json")
     seen = {} if a.all or not os.path.exists(state_path) else json.load(open(state_path))
 
-    items, errors = [], []
+    items = []
     with cf.ThreadPoolExecutor(8) as ex:
-        for name, its, err in ex.map(lambda f: fetch_one(f, days), cfg["feeds"]):
+        for name, its, err in ex.map(lambda f: fetch_one(f, days, cfg), cfg["feeds"]):
             print(f"{'ERR' if err else 'ok '} {name}: {len(its)} items" + (f" ({err})" if err else ""), file=sys.stderr)
-            if err:
-                errors.append((name, err))
             items += its
 
     uniq, urls = [], set()
     for it in items:
-        if it["url"] in seen or it["url"] in urls:
+        if it["url"] in seen or it["url"] in urls or is_noise(it):
             continue
         urls.add(it["url"])
         uniq.append(it)
     items = uniq
-    if not items:
-        print("No new items.")
-        return
 
-    use_llm = bool(os.environ.get("ANTHROPIC_API_KEY")) and not a.no_llm
-    for it in items:
-        heuristic_score(it, cfg)
-    if use_llm:
-        try:
-            llm_score(items, cfg)
-        except Exception as ex:
-            print(f"LLM scoring failed, using heuristics: {ex}", file=sys.stderr)
-    for it in items:
-        it["score"] = total(it)
-    items.sort(key=lambda i: i["score"], reverse=True)
+    if items:
+        for it in items:
+            heuristic_score(it, cfg)
+        provider = None if a.no_llm else pick_provider(cfg)
+        if provider:
+            try:
+                llm_score(items, cfg, provider)
+            except Exception as ex:
+                print(f"AI scoring ({provider}) failed, using heuristics: {ex}", file=sys.stderr)
 
     day = dt.date.today().isoformat()
-    base = write_outputs(items, day, errors, cfg)
-    today = dt.date.today().isoformat()
+    path = os.path.join(OUT, day + ".json")
+    existing = json.load(open(path)) if os.path.exists(path) else []
+    have = {i["url"] for i in existing}
+    merged = existing + [i for i in items if i["url"] not in have]
+    if merged:
+        json.dump(merged, open(path, "w"), indent=2, ensure_ascii=False)
+    render_site(cfg)
+
     for it in items:
-        seen[it["url"]] = today
+        seen[it["url"]] = day
     cutoff = (dt.date.today() - dt.timedelta(days=30)).isoformat()
     json.dump({u: d for u, d in seen.items() if d >= cutoff}, open(state_path, "w"))
-    print(f"Wrote {base}.md / .html / .json  ({len(items)} items, scored by {items[0]['scored_by']})")
+    kept = sum(1 for i in items if not i.get("skip"))
+    print(f"{len(items)} new items ({kept} kept) for {day}, scored by {items[0]['scored_by'] if items else '-'}")
 
 
 if __name__ == "__main__":

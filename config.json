@@ -1,7 +1,26 @@
 {
   "lookback_days": 2,
   "model": "claude-haiku-5-5",
-  "profile": "Full-time backend developer. Main language Kotlin (JVM). Core system is built on Kafka Streams. Uses OpenCode with Claude models daily and is studying for the Claude Certified Developer Professional exam. Infrastructure: OpenShift, Azure, Grafana. Interested in AI/LLM tooling and agents, backend Java/Kotlin, Kafka, and infrastructure/observability.",
+  "scoring": "github",
+  "github_model": "openai/gpt-4.1-mini",
+  "batch_size": 15,
+  "daily_max": 12,
+  "min_score": 4.5,
+  "top_min_score": 6.5,
+  "top_max": 4,
+  "category_order": [
+    "AI & Claude",
+    "Kotlin & JVM",
+    "Kafka",
+    "Cloud & Infra"
+  ],
+  "category_colors": {
+    "AI & Claude": "#7c3aed",
+    "Kotlin & JVM": "#e8590c",
+    "Kafka": "#0d9488",
+    "Cloud & Infra": "#2563eb",
+    "Other": "#64748b"
+  },
   "topics": {
     "kafka streams": 10,
     "kafka": 8,
@@ -44,7 +63,60 @@
     "tempo": 5,
     "opentelemetry": 6,
     "alloy": 5,
-    "observability": 5
+    "observability": 5,
+    "ki": 6,
+    "kunstig intelligens": 6,
+    "språkmodell": 5,
+    "utvikler": 3,
+    "skytjenest": 4
+  },
+  "topic_category": {
+    "claude": "AI & Claude",
+    "anthropic": "AI & Claude",
+    "opencode": "AI & Claude",
+    "mcp": "AI & Claude",
+    "model context protocol": "AI & Claude",
+    "agent": "AI & Claude",
+    "llm": "AI & Claude",
+    "openai": "AI & Claude",
+    "prompt caching": "AI & Claude",
+    "kotlin": "Kotlin & JVM",
+    "ktor": "Kotlin & JVM",
+    "coroutines": "Kotlin & JVM",
+    "kotlin multiplatform": "Kotlin & JVM",
+    "gradle": "Kotlin & JVM",
+    "jvm": "Kotlin & JVM",
+    "java 2": "Kotlin & JVM",
+    "jdk": "Kotlin & JVM",
+    "virtual threads": "Kotlin & JVM",
+    "spring": "Kotlin & JVM",
+    "quarkus": "Kotlin & JVM",
+    "kafka streams": "Kafka",
+    "kafka": "Kafka",
+    "ksqldb": "Kafka",
+    "confluent": "Kafka",
+    "schema registry": "Kafka",
+    "kip-": "Kafka",
+    "openshift": "Cloud & Infra",
+    "kubernetes": "Cloud & Infra",
+    "operator": "Cloud & Infra",
+    "red hat": "Cloud & Infra",
+    "azure": "Cloud & Infra",
+    "aks": "Cloud & Infra",
+    "event hubs": "Cloud & Infra",
+    "entra": "Cloud & Infra",
+    "azure devops": "Cloud & Infra",
+    "grafana": "Cloud & Infra",
+    "prometheus": "Cloud & Infra",
+    "loki": "Cloud & Infra",
+    "tempo": "Cloud & Infra",
+    "opentelemetry": "Cloud & Infra",
+    "alloy": "Cloud & Infra",
+    "observability": "Cloud & Infra",
+    "ki": "AI & Claude",
+    "kunstig intelligens": "AI & Claude",
+    "språkmodell": "AI & Claude",
+    "skytjenest": "Cloud & Infra"
   },
   "magnitude_keywords": {
     "general availability": 3,
@@ -54,10 +126,6 @@
     "end of life": 4,
     "end-of-life": 4,
     "breaking": 4,
-    "security": 3,
-    "cve-": 4,
-    "vulnerab": 3,
-    "critical": 2,
     "major release": 4,
     "released": 1,
     "introducing": 3,
@@ -66,90 +134,44 @@
     "retire": 4,
     "migration": 2,
     "preview": 1,
-    "launch": 2,
-    "rc": -1,
-    "beta": -1,
-    "alpha": -2,
-    "nightly": -3
+    "launch": 2
   },
   "feeds": [
     {
-      "name": "Kotlin Blog",
-      "url": "https://blog.jetbrains.com/kotlin/feed/",
-      "base": "kotlin"
+      "name": "kode24",
+      "url": "https://rss.kode24.no/",
+      "base": "utvikler",
+      "max_items": 5
     },
     {
-      "name": "Kotlin releases",
-      "url": "https://github.com/JetBrains/kotlin/releases.atom",
-      "base": "kotlin",
-      "release": true
+      "name": "Digi.no",
+      "url": "https://www.digi.no/rss",
+      "base": "utvikler",
+      "filter": true,
+      "max_items": 3
     },
     {
-      "name": "Ktor releases",
-      "url": "https://github.com/ktorio/ktor/releases.atom",
-      "base": "ktor",
-      "release": true
-    },
-    {
-      "name": "Kafka releases",
-      "url": "https://github.com/apache/kafka/releases.atom",
-      "base": "kafka streams",
-      "release": true
-    },
-    {
-      "name": "Strimzi releases",
-      "url": "https://github.com/strimzi/strimzi-kafka-operator/releases.atom",
-      "base": "kafka",
-      "release": true
-    },
-    {
-      "name": "Claude Code releases",
-      "url": "https://github.com/anthropics/claude-code/releases.atom",
-      "base": "claude",
-      "release": true
-    },
-    {
-      "name": "Anthropic SDK (Python)",
-      "url": "https://github.com/anthropics/anthropic-sdk-python/releases.atom",
-      "base": "claude",
-      "release": true
-    },
-    {
-      "name": "OpenCode releases",
-      "url": "https://github.com/sst/opencode/releases.atom",
-      "base": "opencode",
-      "release": true
+      "name": "Claude Blog",
+      "url": "https://claude.com/blog/rss.xml",
+      "base": "claude"
     },
     {
       "name": "Simon Willison",
       "url": "https://simonwillison.net/atom/everything/",
-      "base": "llm"
+      "base": "llm",
+      "filter": true,
+      "max_items": 3
     },
     {
-      "name": "Grafana Blog",
-      "url": "https://grafana.com/blog/index.xml",
-      "base": "grafana"
+      "name": "GitHub Blog",
+      "url": "https://github.blog/feed/",
+      "base": "agent",
+      "filter": true
     },
     {
-      "name": "Grafana releases",
-      "url": "https://github.com/grafana/grafana/releases.atom",
-      "base": "grafana",
-      "release": true
-    },
-    {
-      "name": "Red Hat Blog",
-      "url": "https://www.redhat.com/en/rss/blog",
-      "base": "openshift"
-    },
-    {
-      "name": "Azure Updates",
-      "url": "https://www.microsoft.com/releasecommunications/api/v2/azure/rss",
-      "base": "azure"
-    },
-    {
-      "name": "Azure Blog",
-      "url": "https://azure.microsoft.com/en-us/blog/feed/",
-      "base": "azure"
+      "name": "Kotlin Blog",
+      "url": "https://blog.jetbrains.com/kotlin/feed/",
+      "base": "kotlin"
     },
     {
       "name": "Inside Java",
@@ -157,69 +179,39 @@
       "base": "jdk"
     },
     {
-      "name": "Spring Blog",
-      "url": "https://spring.io/blog.atom",
-      "base": "spring"
-    },
-    {
       "name": "InfoQ",
       "url": "https://feed.infoq.com/",
-      "base": "jvm"
+      "base": "jvm",
+      "filter": true
     },
     {
-      "name": "Hacker News: Claude",
-      "hn": "claude",
-      "base": "claude"
+      "name": "The New Stack",
+      "url": "https://thenewstack.io/feed/",
+      "base": "kubernetes",
+      "filter": true,
+      "max_items": 4
     },
     {
-      "name": "Hacker News: Anthropic",
-      "hn": "anthropic",
-      "base": "claude"
+      "name": "Azure Blog",
+      "url": "https://azure.microsoft.com/en-us/blog/feed/",
+      "base": "azure"
     },
     {
-      "name": "Hacker News: Kafka",
-      "hn": "kafka",
-      "base": "kafka"
-    },
-    {
-      "name": "Hacker News: Kotlin",
-      "hn": "kotlin",
-      "base": "kotlin"
-    },
-    {
-      "name": "Hacker News: OpenShift",
-      "hn": "openshift",
-      "base": "openshift"
-    },
-    {
-      "name": "Hacker News: Grafana",
-      "hn": "grafana",
+      "name": "Grafana Blog",
+      "url": "https://grafana.com/blog/index.xml",
       "base": "grafana"
     },
     {
-      "name": "Hacker News: MCP",
-      "hn": "model context protocol",
-      "base": "mcp"
-    },
-    {
-      "name": "Alloy releases",
-      "url": "https://github.com/grafana/alloy/releases.atom",
-      "base": "alloy",
-      "release": true
-    },
-    {
-      "name": "Loki releases",
-      "url": "https://github.com/grafana/loki/releases.atom",
-      "base": "loki",
-      "release": true
-    },
-    {
-      "name": "OpenShift installer releases",
-      "url": "https://github.com/openshift/installer/releases.atom",
+      "name": "Red Hat Blog",
+      "url": "https://www.redhat.com/en/rss/blog",
       "base": "openshift",
-      "release": true
+      "filter": true,
+      "max_items": 2
+    },
+    {
+      "name": "The Pragmatic Engineer",
+      "url": "https://blog.pragmaticengineer.com/rss/",
+      "base": "agent"
     }
-  ],
-  "must_read_max": 10,
-  "worth_max": 15
+  ]
 }

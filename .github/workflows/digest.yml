@@ -7,6 +7,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  models: read
 concurrency:
   group: digest
   cancel-in-progress: false
@@ -21,6 +22,7 @@ jobs:
       - name: Generate digest
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 digest.py
       - name: Commit results
         run: |
