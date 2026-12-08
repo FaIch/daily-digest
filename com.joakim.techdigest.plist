@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.joakim.techdigest</string>
+  <key>ProgramArguments</key><array>
+    <string>/usr/bin/env</string><string>python3</string>
+    <string>/Users/joakim/Documents/div/tech-digest/digest.py</string>
+  </array>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
+  <key>EnvironmentVariables</key><dict>
+    <!-- optional: enables Claude scoring; leave out to use heuristics -->
+    <!-- <key>ANTHROPIC_API_KEY</key><string>sk-ant-...</string> -->
+    <key>PATH</key><string>/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin</string>
+  </dict>
+  <key>StandardOutPath</key><string>/Users/joakim/Documents/div/tech-digest/run.log</string>
+  <key>StandardErrorPath</key><string>/Users/joakim/Documents/div/tech-digest/run.log</string>
+</dict></plist>

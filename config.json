@@ -1,0 +1,225 @@
+{
+  "lookback_days": 2,
+  "model": "claude-haiku-5-5",
+  "profile": "Full-time backend developer. Main language Kotlin (JVM). Core system is built on Kafka Streams. Uses OpenCode with Claude models daily and is studying for the Claude Certified Developer Professional exam. Infrastructure: OpenShift, Azure, Grafana. Interested in AI/LLM tooling and agents, backend Java/Kotlin, Kafka, and infrastructure/observability.",
+  "topics": {
+    "kafka streams": 10,
+    "kafka": 8,
+    "ksqldb": 6,
+    "confluent": 5,
+    "schema registry": 6,
+    "kip-": 7,
+    "kotlin": 9,
+    "ktor": 6,
+    "coroutines": 6,
+    "kotlin multiplatform": 3,
+    "gradle": 4,
+    "jvm": 5,
+    "java 2": 5,
+    "jdk": 5,
+    "virtual threads": 5,
+    "spring": 4,
+    "quarkus": 4,
+    "claude": 9,
+    "anthropic": 9,
+    "opencode": 9,
+    "mcp": 7,
+    "model context protocol": 7,
+    "agent": 5,
+    "llm": 5,
+    "openai": 3,
+    "prompt caching": 6,
+    "openshift": 9,
+    "kubernetes": 6,
+    "operator": 4,
+    "red hat": 4,
+    "azure": 8,
+    "aks": 6,
+    "event hubs": 6,
+    "entra": 4,
+    "azure devops": 4,
+    "grafana": 9,
+    "prometheus": 7,
+    "loki": 6,
+    "tempo": 5,
+    "opentelemetry": 6,
+    "alloy": 5,
+    "observability": 5
+  },
+  "magnitude_keywords": {
+    "general availability": 3,
+    "generally available": 3,
+    "now ga": 3,
+    "deprecat": 4,
+    "end of life": 4,
+    "end-of-life": 4,
+    "breaking": 4,
+    "security": 3,
+    "cve-": 4,
+    "vulnerab": 3,
+    "critical": 2,
+    "major release": 4,
+    "released": 1,
+    "introducing": 3,
+    "announc": 2,
+    "new model": 4,
+    "retire": 4,
+    "migration": 2,
+    "preview": 1,
+    "launch": 2,
+    "rc": -1,
+    "beta": -1,
+    "alpha": -2,
+    "nightly": -3
+  },
+  "feeds": [
+    {
+      "name": "Kotlin Blog",
+      "url": "https://blog.jetbrains.com/kotlin/feed/",
+      "base": "kotlin"
+    },
+    {
+      "name": "Kotlin releases",
+      "url": "https://github.com/JetBrains/kotlin/releases.atom",
+      "base": "kotlin",
+      "release": true
+    },
+    {
+      "name": "Ktor releases",
+      "url": "https://github.com/ktorio/ktor/releases.atom",
+      "base": "ktor",
+      "release": true
+    },
+    {
+      "name": "Kafka releases",
+      "url": "https://github.com/apache/kafka/releases.atom",
+      "base": "kafka streams",
+      "release": true
+    },
+    {
+      "name": "Strimzi releases",
+      "url": "https://github.com/strimzi/strimzi-kafka-operator/releases.atom",
+      "base": "kafka",
+      "release": true
+    },
+    {
+      "name": "Claude Code releases",
+      "url": "https://github.com/anthropics/claude-code/releases.atom",
+      "base": "claude",
+      "release": true
+    },
+    {
+      "name": "Anthropic SDK (Python)",
+      "url": "https://github.com/anthropics/anthropic-sdk-python/releases.atom",
+      "base": "claude",
+      "release": true
+    },
+    {
+      "name": "OpenCode releases",
+      "url": "https://github.com/sst/opencode/releases.atom",
+      "base": "opencode",
+      "release": true
+    },
+    {
+      "name": "Simon Willison",
+      "url": "https://simonwillison.net/atom/everything/",
+      "base": "llm"
+    },
+    {
+      "name": "Grafana Blog",
+      "url": "https://grafana.com/blog/index.xml",
+      "base": "grafana"
+    },
+    {
+      "name": "Grafana releases",
+      "url": "https://github.com/grafana/grafana/releases.atom",
+      "base": "grafana",
+      "release": true
+    },
+    {
+      "name": "Red Hat Blog",
+      "url": "https://www.redhat.com/en/rss/blog",
+      "base": "openshift"
+    },
+    {
+      "name": "Azure Updates",
+      "url": "https://www.microsoft.com/releasecommunications/api/v2/azure/rss",
+      "base": "azure"
+    },
+    {
+      "name": "Azure Blog",
+      "url": "https://azure.microsoft.com/en-us/blog/feed/",
+      "base": "azure"
+    },
+    {
+      "name": "Inside Java",
+      "url": "https://inside.java/feed.xml",
+      "base": "jdk"
+    },
+    {
+      "name": "Spring Blog",
+      "url": "https://spring.io/blog.atom",
+      "base": "spring"
+    },
+    {
+      "name": "InfoQ",
+      "url": "https://feed.infoq.com/",
+      "base": "jvm"
+    },
+    {
+      "name": "Hacker News: Claude",
+      "hn": "claude",
+      "base": "claude"
+    },
+    {
+      "name": "Hacker News: Anthropic",
+      "hn": "anthropic",
+      "base": "claude"
+    },
+    {
+      "name": "Hacker News: Kafka",
+      "hn": "kafka",
+      "base": "kafka"
+    },
+    {
+      "name": "Hacker News: Kotlin",
+      "hn": "kotlin",
+      "base": "kotlin"
+    },
+    {
+      "name": "Hacker News: OpenShift",
+      "hn": "openshift",
+      "base": "openshift"
+    },
+    {
+      "name": "Hacker News: Grafana",
+      "hn": "grafana",
+      "base": "grafana"
+    },
+    {
+      "name": "Hacker News: MCP",
+      "hn": "model context protocol",
+      "base": "mcp"
+    },
+    {
+      "name": "Alloy releases",
+      "url": "https://github.com/grafana/alloy/releases.atom",
+      "base": "alloy",
+      "release": true
+    },
+    {
+      "name": "Loki releases",
+      "url": "https://github.com/grafana/loki/releases.atom",
+      "base": "loki",
+      "release": true
+    },
+    {
+      "name": "OpenShift installer releases",
+      "url": "https://github.com/openshift/installer/releases.atom",
+      "base": "openshift",
+      "release": true
+    }
+  ],
+  "must_read_max": 10,
+  "worth_max": 15
+}
