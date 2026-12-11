@@ -1,0 +1,63 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name=color-scheme content='light dark'><title>Tech digest · Fri 11 Dec</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16181d;--mute:#667085;--line:#e6e8ec;--soft:#eef0f3;--accent:#4f46e5}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--ink:#e8eaee;--mute:#9098a8;--line:#262a33;--soft:#20242c;--accent:#8b85ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:880px;margin:0 auto;padding:28px 20px 64px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.brand{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:30px;line-height:1.15;margin:4px 0 6px;letter-spacing:-.02em}
+.sub{color:var(--mute);font-size:14px}
+nav.days{display:flex;gap:6px}
+nav.days a,nav.days span{font-size:13px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mute)}
+nav.days a:hover{color:var(--ink);border-color:var(--mute)}
+nav.days span{opacity:.4}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 26px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+.chip .n{color:var(--mute);font-size:12px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.on .n{color:inherit;opacity:.7}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:34px 0 12px;font-weight:600}
+.top{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--mute);transform:translateY(-1px)}
+.card.lead{grid-column:1/-1;padding:22px 24px}
+.card.lead .t{font-size:21px}
+.meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);flex-wrap:wrap}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;letter-spacing:.02em}
+.t{font-size:16.5px;font-weight:650;line-height:1.3;letter-spacing:-.01em}
+.t:hover{color:var(--accent)}
+.s{color:var(--mute);margin:0;font-size:14px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.row .s{-webkit-line-clamp:2}
+.why{font-size:13px;color:var(--ink);background:var(--soft);border-radius:8px;padding:6px 10px;margin:2px 0 0}
+.foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px;gap:10px}
+.score{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute)}
+.num{font-weight:700;font-size:13px;color:var(--ink);min-width:28px}
+.bar{display:flex;align-items:center;gap:5px}
+.bar i{display:block;width:44px;height:5px;border-radius:3px;background:var(--soft);overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--accent)}
+.links{font-size:12px;color:var(--mute)}
+.links a:hover{color:var(--ink)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:38px 1fr;gap:12px;padding:13px 16px;border-top:1px solid var(--line);align-items:start}
+.row:first-child{border-top:0}
+.row .num{padding-top:2px}
+.row .t{font-size:15px;font-weight:600}
+.row .s{font-size:13.5px;margin-top:3px}
+.row .meta{margin-top:5px}
+.hide{display:none!important}
+.empty{color:var(--mute);text-align:center;padding:40px 0}
+footer{margin-top:44px;color:var(--mute);font-size:12px;text-align:center}
+footer a{text-decoration:underline}
+.arch a.day{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+.arch a.day:hover{border-color:var(--mute)}
+.arch .d{font-weight:650}
+.arch ul{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:13.5px}
+</style><body><div class=wrap><header><div><div class=brand>Tech digest</div><h1>Friday 11 December 2026</h1><div class=sub>5 picks · Kotlin, Kafka, AI and cloud</div></div><nav class=days><a href='2026-12-10.html'>← Thu 10 Dec</a><span>→</span><a href='archive.html'>Archive</a></nav></header><div class=chips><button class='chip on' data-cat=all>All <span class=n>5</span></button><button class=chip data-cat='AI &amp; Claude'><span class=dot style='background:#7c3aed'></span>AI &amp; Claude <span class=n>3</span></button><button class=chip data-cat='Kotlin &amp; JVM'><span class=dot style='background:#e8590c'></span>Kotlin &amp; JVM <span class=n>1</span></button><button class=chip data-cat='Cloud &amp; Infra'><span class=dot style='background:#2563eb'></span>Cloud &amp; Infra <span class=n>1</span></button></div><section><h2>Top stories</h2><div class=top><article class='card lead' data-cat='Cloud &amp; Infra'><div class=meta><span class=tag style='color:#2563eb;background:#2563eb1f'>Cloud &amp; Infra</span><span>Grafana Blog</span><span>11 Dec</span></div><a class=t href='https://grafana.com/blog/jp-panasonic-connect-selects-grafana-cloud-as-the-unified-observability-platform/' target=_blank rel=noopener>パナソニック コネクト、SaaS共通プラットフォームの統合可観測性基盤に「Grafana Cloud」を採用</a><p class=s>英語版はこちら — AIを活用したフルスタック運用の更なる高度化と、AIエージェント監視を同時に推進 — オープンな可観測性（オブザーバビリティ）クラウドを提供する Grafana Labs （日本法人：グラファナラボ日本合同会社）は本日、 パナソニックコネクト が、同社のクラウドエンジニアリングセンター（CEC）が管理する共通SaaS基盤の統合オブザーバビリティプラットフォームとして、 Grafana Cloud を採用したことを発表しました。パナソニックコネクトは、Grafana…</p><div class=foot><div class=score><span class=num>7.2</span><span class=bar title='Relevance 10/10'>rel <i><b style='width:100%'></b></i></span><span class=bar title='Magnitude 3/10'>mag <i><b style='width:30%'></b></i></span></div><div class=links></div></div></article><article class='card' data-cat='AI &amp; Claude'><div class=meta><span class=tag style='color:#7c3aed;background:#7c3aed1f'>AI &amp; Claude</span><span>kode24</span><span>11 Dec</span></div><a class=t href='https://www.kode24.no/artikkel/anthropic-i-oslo-slik-bruker-du-agenter-na/280582' target=_blank rel=noopener>Anthropic i Oslo: Slik bruker du agenter nå</a><p class=s>Siste skrik innen agentisk koding er multiagenter i system, og å sette mål framfor å prompte eller lage loop, ifølge Anthropic. Men det vil ta tid før alle norske aktører kommer så langt.</p><div class=foot><div class=score><span class=num>7.0</span><span class=bar title='Relevance 9.6/10'>rel <i><b style='width:96%'></b></i></span><span class=bar title='Magnitude 3/10'>mag <i><b style='width:30%'></b></i></span></div><div class=links></div></div></article><article class='card' data-cat='AI &amp; Claude'><div class=meta><span class=tag style='color:#7c3aed;background:#7c3aed1f'>AI &amp; Claude</span><span>Claude Blog</span><span>10 Dec</span></div><a class=t href='https://claude.com/resources/articles/claude-duet-waitlist-lifted' target=_blank rel=noopener>Work has a new rhythm with Claude Duet</a><div class=foot><div class=score><span class=num>6.6</span><span class=bar title='Relevance 9/10'>rel <i><b style='width:90%'></b></i></span><span class=bar title='Magnitude 3/10'>mag <i><b style='width:30%'></b></i></span></div><div class=links></div></div></article></div></section><section><h2>Also worth reading</h2><div class=list><div class=row data-cat='Kotlin &amp; JVM'><span class=num>5.9</span><div><a class=t href='https://www.infoq.com/news/2026/12/quarkus-4-0/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global' target=_blank rel=noopener>Quarkus Releases Version 4.0 with Vert.x 5, Hibernate ORM 8, Quarkus Data, and More</a><p class=s>The Quarkus team has released Quarkus 4.0, the first major version since 2023. It raises the minimum Java version to 21, moves to Vert.x 5, Netty 4.2, Jackson 3, and Hibernate ORM 8, and introduces Quarkus Data, experimental HTTP/3 support, and an…</p><div class=meta><span class=tag style='color:#e8590c;background:#e8590c1f'>Kotlin &amp; JVM</span><span>InfoQ</span><span>11 Dec</span></div></div></div><div class=row data-cat='AI &amp; Claude'><span class=num>5.2</span><div><a class=t href='https://www.infoq.com/articles/architecture-as-code-finos-calm/?utm_campaign=infoq_content&amp;utm_source=infoq&amp;utm_medium=feed&amp;utm_term=global' target=_blank rel=noopener>Article: Architecture as Code for the Agentic AI Era: Lessons from FINOS CALM</a><p class=s>FINOS CALM treats software architecture as versioned JSON validated by JSON Schema and Spectral rules, instead of hand-drawn diagrams that go stale. This lets AI coding agents check changes against organizational patterns and controls. Current limitations…</p><div class=meta><span class=tag style='color:#7c3aed;background:#7c3aed1f'>AI &amp; Claude</span><span>InfoQ</span><span>11 Dec</span></div></div></div></div></section><footer>Scored by heuristic · score = 0.6 × relevance + 0.4 × magnitude · <a href='archive.html'>All days</a></footer></div><script>
+const chips=[...document.querySelectorAll('.chip')];
+chips.forEach(c=>c.onclick=()=>{chips.forEach(x=>x.classList.toggle('on',x===c));const cat=c.dataset.cat;
+document.querySelectorAll('[data-cat]').forEach(el=>{if(!el.classList.contains('chip'))el.classList.toggle('hide',cat!=='all'&&el.dataset.cat!==cat)});
+document.querySelectorAll('section').forEach(s=>s.classList.toggle('hide',!s.querySelector('[data-cat]:not(.hide)')));});
+</script></body></html>
