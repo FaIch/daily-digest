@@ -1,0 +1,32 @@
+[
+  {
+    "source": "Simon Willison",
+    "base": "llm",
+    "release": false,
+    "keep_patches": false,
+    "title": "How datasette.io (and the Datasette advent calendar) are built on top of Datasette (Advent Day 19)",
+    "url": "https://simonwillison.net/2026/Dec/19/datasette-io/",
+    "text": "How datasette.io (and the Datasette advent calendar) are built on top of Datasette (Advent Day 19) A behind-the-scenes look at how datasette.io runs on top of Datasette, how the new Advent calendar works, and how the video transcript pages are constructed using MacWhisper and Claude Code. See also The Baked Data architectural pattern and the simonw/datasette.io repository on GitHub. Tags: youtube , datasette , baked-data",
+    "date": "2026-12-19T23:56:01+00:00",
+    "relevance": 9.0,
+    "magnitude": 3.0,
+    "summary": "How datasette.io (and the Datasette advent calendar) are built on top of Datasette (Advent Day 19) A behind-the-scenes look at how datasette.io runs on top of Datasette, how the new Advent calendar works, and how the video transcript pages are constructed…",
+    "why": "",
+    "scored_by": "heuristic"
+  },
+  {
+    "source": "The New Stack",
+    "base": "kubernetes",
+    "release": false,
+    "keep_patches": false,
+    "title": "Anthropic built a programming language to verify AI-generated code — but there’s a catch",
+    "url": "https://thenewstack.io/anthropic-rattle-verified-language/",
+    "text": "Anthropic has released Rattle, a Rust-like programming language that incorporates formal verification into the build process, potentially changing how engineering The post Anthropic built a programming language to verify AI-generated code — but there’s a catch appeared first on The New Stack .",
+    "date": "2026-12-19T15:30:00+00:00",
+    "relevance": 9.0,
+    "magnitude": 4.0,
+    "summary": "Anthropic has released Rattle, a Rust-like programming language that incorporates formal verification into the build process, potentially changing how engineering The post Anthropic built a programming language to verify AI-generated code — but there’s a…",
+    "why": "",
+    "scored_by": "heuristic"
+  }
+]
