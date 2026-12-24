@@ -1,0 +1,62 @@
+[
+  {
+    "source": "kode24",
+    "base": "utvikler",
+    "release": false,
+    "keep_patches": false,
+    "title": "– Tilde er et magisk tegn",
+    "url": "https://www.kode24.no/artikkel/tilde-er-et-magisk-tegn/281616",
+    "text": "– Men tilde kan også være tveegget, advarer Kirill Miazine, om det gamle trikset som gir deg nettsiders kildekode, som kan være risikabelt med dagens regelverk.",
+    "date": "2026-12-24T04:00:00+00:00",
+    "relevance": 3.0,
+    "magnitude": 3.0,
+    "summary": "– Men tilde kan også være tveegget, advarer Kirill Miazine, om det gamle trikset som gir deg nettsiders kildekode, som kan være risikabelt med dagens regelverk.",
+    "why": "",
+    "scored_by": "heuristic"
+  },
+  {
+    "source": "InfoQ",
+    "base": "jvm",
+    "release": false,
+    "keep_patches": false,
+    "title": "HashiCorp Connects Terraform and IBM Concert to Turn Infrastructure Risk Insights into Action",
+    "url": "https://www.infoq.com/news/2026/12/hashicorp-terraform-ibm-concert/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global",
+    "text": "HashiCorp and IBM are looking to close a persistent gap in enterprise security: turning infrastructure vulnerability findings into controlled, verifiable remediation By Craig Risi",
+    "date": "2026-12-24T12:00:00+00:00",
+    "relevance": 5.0,
+    "magnitude": 3.0,
+    "summary": "HashiCorp and IBM are looking to close a persistent gap in enterprise security: turning infrastructure vulnerability findings into controlled, verifiable remediation By Craig Risi",
+    "why": "",
+    "scored_by": "heuristic"
+  },
+  {
+    "source": "InfoQ",
+    "base": "jvm",
+    "release": false,
+    "keep_patches": false,
+    "title": "Article: InfoQ Software Architecture and Design Trends Report - 2026",
+    "url": "https://www.infoq.com/articles/architecture-trends-2026/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global",
+    "text": "InfoQ's 2026 Architecture and Design Trends Report finds AI dominating the Innovators and Early Adopters categories. Key topics include AI gateways, harness engineering, continuous AI evaluation, AI software factories, and agent interoperability protocols (MCP, A2A). Mature topics like serverless and event sourcing were dropped from the graph. By Rafał Gancarz, Thomas Betts, Leela Kumili, Daniel Bryant, Eran Stiller, Matt Foster",
+    "date": "2026-12-24T11:00:00+00:00",
+    "relevance": 7.6,
+    "magnitude": 3.0,
+    "summary": "InfoQ's 2026 Architecture and Design Trends Report finds AI dominating the Innovators and Early Adopters categories. Key topics include AI gateways, harness engineering, continuous AI evaluation, AI software factories, and agent interoperability protocols…",
+    "why": "",
+    "scored_by": "heuristic"
+  },
+  {
+    "source": "The New Stack",
+    "base": "kubernetes",
+    "release": false,
+    "keep_patches": false,
+    "title": "Claude Opus 5.6 vs. Opus 5.5: Anthropic said it’s substantially better, so we tested it",
+    "url": "https://thenewstack.io/claude-opus-5-6-tested/",
+    "text": "Anthropic launched Claude Opus 5.6 on Monday, December 21st, calling it a substantial improvement over Claude Opus 5.5. With what The post Claude Opus 5.6 vs. Opus 5.5: Anthropic said it’s substantially better, so we tested it appeared first on The New Stack .",
+    "date": "2026-12-23T17:00:00+00:00",
+    "relevance": 10,
+    "magnitude": 5.0,
+    "summary": "Anthropic launched Claude Opus 5.6 on Monday, December 21st, calling it a substantial improvement over Claude Opus 5.5. With what The post Claude Opus 5.6 vs. Opus 5.5: Anthropic said it’s substantially better, so we tested it appeared first on The New Stack .",
+    "why": "",
+    "scored_by": "heuristic"
+  }
+]
