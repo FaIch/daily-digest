@@ -1,0 +1,62 @@
+[
+  {
+    "source": "Digi.no",
+    "base": "utvikler",
+    "release": false,
+    "keep_patches": false,
+    "title": "Så enkelt er det for KI-agenter å «løpe løpsk»",
+    "url": "https://www.digi.no/kunstig-intelligens/ki-gigant-ble-gransket-sa-enkelt-er-det-for-ki-agenter-a-lope-lopsk/7197901",
+    "text": "Sikkerhetsorganisasjon fikk bred tilgang til Anthropics interne prosesser.",
+    "date": "2026-12-25T09:04:08+01:00",
+    "relevance": 10,
+    "magnitude": 3.0,
+    "summary": "Sikkerhetsorganisasjon fikk bred tilgang til Anthropics interne prosesser.",
+    "why": "",
+    "scored_by": "heuristic"
+  },
+  {
+    "source": "Simon Willison",
+    "base": "llm",
+    "release": false,
+    "keep_patches": false,
+    "title": "How I build and release Datasette plugins (Datasette Advent Day 25)",
+    "url": "https://simonwillison.net/2026/Dec/25/building-datasette-plugins/",
+    "text": "How I build and release Datasette plugins (Datasette Advent Day 25) My full process for building and shipping a new Datasette plugin, using the datasette-plugin cookiecutter template , GitHub Actions, and a little bit of help from Claude Code. The plugin built in the video is datasette-sparklines , which turns JSON arrays of numbers into little inline charts. It's on PyPI and you can try it in Datasette Lite . Tags: youtube , datasette",
+    "date": "2026-12-25T11:31:54+00:00",
+    "relevance": 9.0,
+    "magnitude": 3.0,
+    "summary": "How I build and release Datasette plugins (Datasette Advent Day 25) My full process for building and shipping a new Datasette plugin, using the datasette-plugin cookiecutter template , GitHub Actions, and a little bit of help from Claude Code. The plugin…",
+    "why": "",
+    "scored_by": "heuristic"
+  },
+  {
+    "source": "InfoQ",
+    "base": "jvm",
+    "release": false,
+    "keep_patches": false,
+    "title": "Hardwood 1.1 Evolves the AI-Native Parquet Reader Into a Parallel Writer for Local and S3 Storage",
+    "url": "https://www.infoq.com/news/2026/12/java-parquet-writer/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global",
+    "text": "Hardwood 1.1, a JVM library for Apache Parquet, adds multi-threaded writing to local storage and S3 alongside its existing reader. It includes faster reads, new format features such as ALP encoding, and automated benchmarks that caught a performance regression. Upgrading requires handling breaking changes, and ALP and ColumnWriter remain experimental. By Olimpiu Pop",
+    "date": "2026-12-25T06:06:00+00:00",
+    "relevance": 6.0,
+    "magnitude": 7.0,
+    "summary": "Hardwood 1.1, a JVM library for Apache Parquet, adds multi-threaded writing to local storage and S3 alongside its existing reader. It includes faster reads, new format features such as ALP encoding, and automated benchmarks that caught a performance…",
+    "why": "",
+    "scored_by": "heuristic"
+  },
+  {
+    "source": "The New Stack",
+    "base": "kubernetes",
+    "release": false,
+    "keep_patches": false,
+    "title": "Claude boosted an open-weight AI agent’s success rate from 6.7% to 77.8% — without retraining it",
+    "url": "https://thenewstack.io/letta-frontiermemory-kimi-benchmark/",
+    "text": "Moonshot AI’s Kimi K3.1 Pro passed only three out of 45 trials on Letta’s FrontierMemory benchmark, with or without access The post Claude boosted an open-weight AI agent’s success rate from 6.7% to 77.8% — without retraining it appeared first on The New Stack .",
+    "date": "2026-12-24T20:17:09+00:00",
+    "relevance": 10,
+    "magnitude": 3.0,
+    "summary": "Moonshot AI’s Kimi K3.1 Pro passed only three out of 45 trials on Letta’s FrontierMemory benchmark, with or without access The post Claude boosted an open-weight AI agent’s success rate from 6.7% to 77.8% — without retraining it appeared first on The New…",
+    "why": "",
+    "scored_by": "heuristic"
+  }
+]
