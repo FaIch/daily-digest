@@ -1,0 +1,62 @@
+[
+  {
+    "source": "Simon Willison",
+    "base": "llm",
+    "release": false,
+    "keep_patches": false,
+    "title": "Quoting Sholto Douglas, Anthropic",
+    "url": "https://simonwillison.net/2026/Dec/26/sholto-douglas/",
+    "text": "5.6 is spiky - it is the smartest model available, but it is also too paranoid about rules, laws and guardrails. This obsession is the single greatest thing holding back our internal productivity (see pic 2 ) - we are making progress, but haven't fixed the issue yet. To get the most out of it, you need to regularly clean out the rules it makes for itself, and get it to check that it isn't over-complying with some random constraint you mentioned in passing. — Sholto Douglas, Anthropic , in response to Fang Wu's complaint that Opus 5.6 had \"silently removed full protein sequences from our mutation SFT data\" Tags: ai-ethics , anthropic , claude , generative-ai , ai , llms",
+    "date": "2026-12-26T05:10:47+00:00",
+    "relevance": 10,
+    "magnitude": 3.0,
+    "summary": "5.6 is spiky - it is the smartest model available, but it is also too paranoid about rules, laws and guardrails. This obsession is the single greatest thing holding back our internal productivity (see pic 2 ) - we are making progress, but haven't fixed the…",
+    "why": "",
+    "scored_by": "heuristic"
+  },
+  {
+    "source": "Simon Willison",
+    "base": "llm",
+    "release": false,
+    "keep_patches": false,
+    "title": "Pelican brass band Christmas carols",
+    "url": "https://simonwillison.net/2026/Dec/25/pelican-brass-band/",
+    "text": "For Christmas Day, I had Claude (Opus 5.6) create this animated scene of a pelican brass band performing classic Christmas carols to an audience of lollipopping harbor seals. Don't miss the diva pelican hidden in the gift box at the back of the scene! Tags: claude",
+    "date": "2026-12-25T15:45:33+00:00",
+    "relevance": 9.0,
+    "magnitude": 3.0,
+    "summary": "For Christmas Day, I had Claude (Opus 5.6) create this animated scene of a pelican brass band performing classic Christmas carols to an audience of lollipopping harbor seals. Don't miss the diva pelican hidden in the gift box at the back of the scene! Tags:…",
+    "why": "",
+    "scored_by": "heuristic"
+  },
+  {
+    "source": "Inside Java",
+    "base": "jdk",
+    "release": false,
+    "keep_patches": false,
+    "title": "What’s happening with Project Amber?",
+    "url": "https://inside.java/2026/12/26/project-amber-whats-happening/",
+    "text": "An exploration of five experimental Java language features for deconstruction, reconstruction, patterns, and conversion.",
+    "date": "2026-12-26T00:00:00+00:00",
+    "relevance": 3.6,
+    "magnitude": 3.0,
+    "summary": "An exploration of five experimental Java language features for deconstruction, reconstruction, patterns, and conversion.",
+    "why": "",
+    "scored_by": "heuristic"
+  },
+  {
+    "source": "InfoQ",
+    "base": "jvm",
+    "release": false,
+    "keep_patches": false,
+    "title": "Cloudflare Radar 2026: Bots Outnumber Humans, Claude Tops Agentic Requests, and PQ-TLS Reaches 73%",
+    "url": "https://www.infoq.com/news/2026/12/cloudflare-radar-2026/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global",
+    "text": "Cloudflare's 2026 Radar Year in Review reports that bots made up about 60% of HTML requests on its network. Automated requests rose 94% from January to November, while human requests rose 27%. Post-quantum encryption covered 73% of human HTTPS connections. Of 137 outages, 102 stemmed from power failures, war or government action. By Olimpiu Pop",
+    "date": "2026-12-26T07:07:00+00:00",
+    "relevance": 9.6,
+    "magnitude": 3.0,
+    "summary": "Cloudflare's 2026 Radar Year in Review reports that bots made up about 60% of HTML requests on its network. Automated requests rose 94% from January to November, while human requests rose 27%. Post-quantum encryption covered 73% of human HTTPS connections. Of…",
+    "why": "",
+    "scored_by": "heuristic"
+  }
+]
