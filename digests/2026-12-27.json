@@ -1,0 +1,32 @@
+[
+  {
+    "source": "InfoQ",
+    "base": "jvm",
+    "release": false,
+    "keep_patches": false,
+    "title": "Do You Know What Claude Installs on Your Local Machine While You’re Not Looking?",
+    "url": "https://www.infoq.com/news/2026/12/claude-local-machine/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global",
+    "text": "Giorgio Natili's audit of Claude Desktop on macOS found 23.6 GB of local data, including a 19 GB Ubuntu virtual machine used by Cowork mode. Only about 318 MB was user work. Deleting the VM's root image only triggers a rebuild. Natili recommends extracting session outputs and configurations before removing the session disk. By Olimpiu Pop",
+    "date": "2026-12-27T06:06:00+00:00",
+    "relevance": 9.0,
+    "magnitude": 3.0,
+    "summary": "Giorgio Natili's audit of Claude Desktop on macOS found 23.6 GB of local data, including a 19 GB Ubuntu virtual machine used by Cowork mode. Only about 318 MB was user work. Deleting the VM's root image only triggers a rebuild. Natili recommends extracting…",
+    "why": "",
+    "scored_by": "heuristic"
+  },
+  {
+    "source": "InfoQ",
+    "base": "jvm",
+    "release": false,
+    "keep_patches": false,
+    "title": "Netflix at QCon AI NY 2026: One Infrastructure, Every Model",
+    "url": "https://www.infoq.com/news/2026/12/netflix-ml-inference-platform/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global",
+    "text": "At QCon AI New York 2026, Netflix's Rajat Shah and Fan Yang described five years of consolidating ML inference onto one platform that serves about one million requests per second across more than 300 models. They covered moving inference out of the JVM, replacing the Switchboard router with Lightbulb, and adding a Kubernetes backend for models too large for one eight-GPU node. By Andrew Hoblitzell",
+    "date": "2026-12-26T20:19:00+00:00",
+    "relevance": 8.8,
+    "magnitude": 3.0,
+    "summary": "At QCon AI New York 2026, Netflix's Rajat Shah and Fan Yang described five years of consolidating ML inference onto one platform that serves about one million requests per second across more than 300 models. They covered moving inference out of the JVM,…",
+    "why": "",
+    "scored_by": "heuristic"
+  }
+]
