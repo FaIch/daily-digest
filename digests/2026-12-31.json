@@ -1,0 +1,62 @@
+[
+  {
+    "source": "InfoQ",
+    "base": "jvm",
+    "release": false,
+    "keep_patches": false,
+    "title": "Symantec Uncovers Mooncrack, a Credential-Stealing Campaign Against LiteLLM Gateways and MCP Servers",
+    "url": "https://www.infoq.com/news/2026/12/mooncrack-credential-stealing/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global",
+    "text": "Symantec reported \"Mooncrack,\" a campaign against LiteLLM proxies and MCP tool interfaces, observed on one honeypot from a single IP. The actor attempted credential spraying, SSRF to AWS metadata, and SQL injection. No payloads executed or credentials left. Recommended controls include removing admin endpoints from public access, enforcing IMDSv2, and restricting egress. By Olimpiu Pop",
+    "date": "2026-12-31T07:07:00+00:00",
+    "relevance": 7.0,
+    "magnitude": 3.0,
+    "summary": "Symantec reported \"Mooncrack,\" a campaign against LiteLLM proxies and MCP tool interfaces, observed on one honeypot from a single IP. The actor attempted credential spraying, SSRF to AWS metadata, and SQL injection. No payloads executed or credentials left.…",
+    "why": "",
+    "scored_by": "heuristic"
+  },
+  {
+    "source": "The New Stack",
+    "base": "kubernetes",
+    "release": false,
+    "keep_patches": false,
+    "title": "ByteDance patched a critical AI agent flaw six months ago. The fix never reached npm.",
+    "url": "https://thenewstack.io/bytedance-ui-tars-npm-vulnerability/",
+    "text": "Nearly six months after ByteDance merged a security fix on GitHub, the latest versions of two MCP servers bundled with The post ByteDance patched a critical AI agent flaw six months ago. The fix never reached npm. appeared first on The New Stack .",
+    "date": "2026-12-30T20:16:11+00:00",
+    "relevance": 7.6,
+    "magnitude": 3.0,
+    "summary": "Nearly six months after ByteDance merged a security fix on GitHub, the latest versions of two MCP servers bundled with The post ByteDance patched a critical AI agent flaw six months ago. The fix never reached npm. appeared first on The New Stack .",
+    "why": "",
+    "scored_by": "heuristic"
+  },
+  {
+    "source": "The New Stack",
+    "base": "kubernetes",
+    "release": false,
+    "keep_patches": false,
+    "title": "The ‘No Claude’ license hit 25,000 GitHub stars in 10 days, but no longer names Anthropic",
+    "url": "https://thenewstack.io/no-claude-license-mitnc/",
+    "text": "A new “No Claude” software license lets anyone use your code except Anthropic. A newer version could bar other AI labs, too. The post The ‘No Claude’ license hit 25,000 GitHub stars in 10 days, but no longer names Anthropic appeared first on The New Stack .",
+    "date": "2026-12-30T16:42:24+00:00",
+    "relevance": 10,
+    "magnitude": 3.0,
+    "summary": "A new “No Claude” software license lets anyone use your code except Anthropic. A newer version could bar other AI labs, too. The post The ‘No Claude’ license hit 25,000 GitHub stars in 10 days, but no longer names Anthropic appeared first on The New Stack .",
+    "why": "",
+    "scored_by": "heuristic"
+  },
+  {
+    "source": "The Pragmatic Engineer",
+    "base": "agent",
+    "release": false,
+    "keep_patches": false,
+    "title": "How is AI changing the way we build software? Essays from software engineers",
+    "url": "https://blog.pragmaticengineer.com/how-is-ai-changing-the-way-we-build-software-essays-from-software-engineers/",
+    "text": "How is AI changing the way we build software? Excerpts from six category winners of our recent essay contest, with links to 80 more by software engineers and experts",
+    "date": "2026-12-30T13:10:22+00:00",
+    "relevance": 1.2,
+    "magnitude": 3.0,
+    "summary": "How is AI changing the way we build software? Excerpts from six category winners of our recent essay contest, with links to 80 more by software engineers and experts",
+    "why": "",
+    "scored_by": "heuristic"
+  }
+]
