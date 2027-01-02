@@ -1,0 +1,47 @@
+[
+  {
+    "source": "Digi.no",
+    "base": "utvikler",
+    "release": false,
+    "keep_patches": false,
+    "title": "KI er ikke hyllevare",
+    "url": "https://www.digi.no/debatt/ki-er-ikke-hyllevare/7196467",
+    "text": "Offentlig sektor skal ta i bruk kunstig intelligens i høyt tempo. Vi styrer med et verktøy laget for en annen tid, og vi glemmer å regne på miljøkostnaden.",
+    "date": "2027-01-02T07:49:10+01:00",
+    "relevance": 6.8,
+    "magnitude": 3.0,
+    "summary": "Offentlig sektor skal ta i bruk kunstig intelligens i høyt tempo. Vi styrer med et verktøy laget for en annen tid, og vi glemmer å regne på miljøkostnaden.",
+    "why": "",
+    "scored_by": "heuristic"
+  },
+  {
+    "source": "Simon Willison",
+    "base": "llm",
+    "release": false,
+    "keep_patches": false,
+    "title": "2026 in LLMs: The year of tools in a loop",
+    "url": "https://simonwillison.net/2027/Jan/1/2026-in-llms/",
+    "text": "2026 was an extraordinary year for LLMs. The AI labs found a business model which scored Anthropic a trillion dollar IPO. Agents are a useful category of software now. The practice of software development has been transformed almost beyond recognition - saying that 95% of your code was written by AI is no longer surprising. Deep Blue came for mathematics, cryptography, and game development. We're seeing the first glimpses of Recursive Self-Improvement. It's a lot . This post is my annual attempt to capture the key trends from the past year. It's the fourth time I've done this - see Stuff we figured out about AI in 2023 , Things we learned about LLMs in 2024 , and 2025: The year in LLMs for previous editions. Agents as tools in a loop Imagination-class models The transformation of the discipline of software engineering Deep Blue comes for software engineers The AI labs found their business model, and the business model was code The individual subscription plans are a bargain The open weight models are only 3-6 months behind Agent swarms and multi-agent collaboration Rogue agents The vulnerability apocalypse Is cryptography broken now? Deep Blue comes for mathematics AI-driven game development Have the labs hit Recursive Self-Improvement? The pelican benchmark is saturated Donate to pelican rescue! Agents as tools in a loop In 2024 I complained that everybody had a different definition of what the term \"agent\" even meant. In 2025 I noted that \" an agent runs tools in a loop to ",
+    "date": "2027-01-01T23:58:18+00:00",
+    "relevance": 10,
+    "magnitude": 3.0,
+    "summary": "2026 was an extraordinary year for LLMs. The AI labs found a business model which scored Anthropic a trillion dollar IPO. Agents are a useful category of software now. The practice of software development has been transformed almost beyond recognition -…",
+    "why": "",
+    "scored_by": "heuristic"
+  },
+  {
+    "source": "InfoQ",
+    "base": "jvm",
+    "release": false,
+    "keep_patches": false,
+    "title": "Presentation: Beyond Benchmarks: How Evaluations Ensure Safety at Scale in LLM Applications",
+    "url": "https://www.infoq.com/presentations/llm-evaluations-healthcare-production/?utm_campaign=infoq_content&utm_source=infoq&utm_medium=feed&utm_term=global",
+    "text": "Clara Matos explains how to build a robust, eval-driven lifecycle for LLMs in high-stakes healthcare applications. Drawing from scaling Phoenix, she details how to design representative datasets, align LLM-as-judge prompts with human annotators, enforce custom guardrails, and close the feedback loop between development and production via canary releases and trace observability. By Clara Matos",
+    "date": "2027-01-01T11:00:00+00:00",
+    "relevance": 6.9,
+    "magnitude": 3.0,
+    "summary": "Clara Matos explains how to build a robust, eval-driven lifecycle for LLMs in high-stakes healthcare applications. Drawing from scaling Phoenix, she details how to design representative datasets, align LLM-as-judge prompts with human annotators, enforce…",
+    "why": "",
+    "scored_by": "heuristic"
+  }
+]
